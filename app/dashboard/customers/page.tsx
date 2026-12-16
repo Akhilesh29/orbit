@@ -122,8 +122,8 @@ export default async function Customers({ searchParams }: { searchParams: Promis
           <tbody>
             {rows.map((c) => (
               <tr key={c.id} className="group border-b border-white/5 hover:bg-white/[0.03]">
-                <td className="px-5 py-3"><Link href={`/dashboard/customers/${c.id}`} className="hover:underline">{c.name}</Link><p className="text-xs muted">{c.email ?? c.phone ?? "—"}</p></td>
-                <td className="px-5 py-3">{c.city ?? "—"}</td>
+                <td className="px-5 py-3"><Link href={`/dashboard/customers/${c.id}`} className="hover:underline">{c.name}</Link><p className="text-xs muted">{c.email ?? c.phone ?? "-"}</p></td>
+                <td className="px-5 py-3">{c.city ?? "-"}</td>
                 <td className="px-5 py-3">{c.language}</td>
                 <td className="px-5 py-3">
                   <span title={c.segmentReason ? `✦ ${c.segmentReason}` : "Set manually"} className="cursor-default whitespace-nowrap rounded-full border border-white/15 px-2.5 py-1 text-xs">

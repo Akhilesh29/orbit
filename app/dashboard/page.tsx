@@ -42,7 +42,7 @@ export default async function Dashboard() {
         <Stat label="Customer lifetime value" value={fmtINR(ltv._sum.ltv ?? 0)} delta="Total across all customers" />
         <Stat label="Customers" value={String(customers)} delta={`+${newCustomers} this week`} />
         <Stat label="Open leads" value={String(open.length)} delta={`${open.filter((l) => l.score >= 80).length} scored 80+`} />
-        <Stat label="Best live campaign" value={live ? `${live.convRate}%` : "—"} delta={live ? live.name : "No live campaigns"} />
+        <Stat label="Best live campaign" value={live ? `${live.convRate}%` : "-"} delta={live ? live.name : "No live campaigns"} />
       </div>
 
       {/* Streams in after the rest of the page; cached per workspace. */}

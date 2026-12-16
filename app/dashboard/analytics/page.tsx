@@ -25,8 +25,8 @@ export default async function Analytics() {
       <PageHeader title="Analytics" sub="How your customers and pipeline are performing." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Avg. lifetime value" value={fmtINR(avgLtv)} delta={`${customers.length} customers`} />
-        <Stat label="Churn risk" value={customers.length ? `${Math.round((atRisk / customers.length) * 100)}%` : "—"} delta={`${atRisk} customers flagged`} />
-        <Stat label="Win rate" value={closed ? `${Math.round((won.length / closed) * 100)}%` : "—"} delta={`${won.length} won of ${closed} closed`} />
+        <Stat label="Churn risk" value={customers.length ? `${Math.round((atRisk / customers.length) * 100)}%` : "-"} delta={`${atRisk} customers flagged`} />
+        <Stat label="Win rate" value={closed ? `${Math.round((won.length / closed) * 100)}%` : "-"} delta={`${won.length} won of ${closed} closed`} />
         <Stat label="Revenue won" value={fmtINR(won.reduce((a, l) => a + l.value, 0))} delta="From won leads" />
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">

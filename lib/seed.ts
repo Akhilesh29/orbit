@@ -32,9 +32,9 @@ export async function seedWorkspace(workspaceId: string) {
     }),
     db.campaign.createMany({
       data: [
-        { ...w, name: "Diwali Sale — Repeat buyers", channel: "WhatsApp", segment: "REPEAT_BUYER", language: "Hindi", status: "LIVE", sent: 4200, openRate: 68, convRate: 9.4, content: "इस दिवाली फेस्टिव कलेक्शन पर 30% तक की छूट! ✨" },
-        { ...w, name: "Win-back — At risk", channel: "Email", segment: "AT_RISK", status: "SCHEDULED", content: "We miss you! Here's 20% off your next order." },
-        { ...w, name: "New arrivals — Tamil Nadu", channel: "SMS", segment: "NEW", language: "Tamil", status: "COMPLETED", sent: 1800, openRate: 41, convRate: 5.2, content: "புதிய வருகைகள் இப்போது கிடைக்கின்றன!" },
+        { ...w, name: "Diwali Sale: Repeat buyers", channel: "WhatsApp", segment: "REPEAT_BUYER", language: "Hindi", status: "LIVE", sent: 4200, openRate: 68, convRate: 9.4, content: "इस दिवाली फेस्टिव कलेक्शन पर 30% तक की छूट! ✨" },
+        { ...w, name: "Win-back: At risk", channel: "Email", segment: "AT_RISK", status: "SCHEDULED", content: "We miss you! Here's 20% off your next order." },
+        { ...w, name: "New arrivals: Tamil Nadu", channel: "SMS", segment: "NEW", language: "Tamil", status: "COMPLETED", sent: 1800, openRate: 41, convRate: 5.2, content: "புதிய வருகைகள் இப்போது கிடைக்கின்றன!" },
       ],
     }),
     db.abTest.createMany({
