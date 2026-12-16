@@ -47,16 +47,12 @@ export default function Home() {
             </p>
             <div className="mt-10 flex justify-center gap-3">
               <Link href="/plans" className="btn-primary">Get started <I.arrow className="h-4 w-4" /></Link>
-              <Link href="/dashboard" className="btn-ghost">View demo</Link>
+              <Link href="/signin" className="btn-ghost">Try it free</Link>
             </div>
-            <div className="mt-14 flex items-center justify-center gap-3 text-sm muted">
-              <div className="flex -space-x-2">
-                {["A", "R", "S", "M"].map((c) => (
-                  <span key={c} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-black bg-white text-xs font-semibold text-black">{c}</span>
-                ))}
-                <span className="flex h-8 items-center rounded-full border-2 border-black bg-neutral-800 px-2 text-xs">+99</span>
-              </div>
-              Trusted by growing teams to manage their customers.
+            <div className="mt-14 flex flex-wrap items-center justify-center gap-2 text-xs muted">
+              {["Campaigns in 11 languages, incl. Hinglish", "AI lead scoring", "Free during early access"].map((t) => (
+                <span key={t} className="rounded-full border border-white/10 px-3 py-1.5">{t}</span>
+              ))}
             </div>
           </div>
         </section>
