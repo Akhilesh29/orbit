@@ -17,6 +17,10 @@ model User {
   email         String?   @unique
   emailVerified DateTime?
   image         String?
+  phone         String?
+  passwordHash  String? // scrypt, see lib/password.ts
+  failedLogins  Int       @default(0)
+  lockedUntil   DateTime? // set after too many failed sign-ins
   createdAt     DateTime  @default(now())
   accounts      Account[]
   sessions      Session[]
