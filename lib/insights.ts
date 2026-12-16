@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import type { Workspace } from "@prisma/client";
 import { db } from "@/lib/db";
 import { audienceWhere } from "@/lib/audience";
+import { consumeAi } from "@/lib/quota";
 import { aiErrorMessage, generateInsights, type Insight } from "@/lib/ai";
 import { fmtINR, segmentLabel, stageLabel } from "@/lib/data";
 
@@ -91,6 +92,7 @@ export async function getInsights(workspace: Pick<Workspace, "id" | "name">, { f
   if (cached && fresh && !force) return { items: cached.items as Insight[], source: "ai", generatedAt: cached.createdAt };
 
   try {
+    await consumeAi(workspace.id);
     const items = await generateInsights(snapshot, workspace.name);
     const report = await db.insightReport.upsert({
       where: { workspaceId: workspace.id },

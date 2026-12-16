@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { classifyCustomers, proposeAudiences, type CustomerRow } from "@/lib/ai";
 import { audienceWhere } from "@/lib/audience";
 import { segmentLabel } from "@/lib/data";
+import { consumeAi } from "@/lib/quota";
 
 type Ws = Pick<Workspace, "id" | "name">;
 const daysSince = (d: Date) => Math.floor((Date.now() - d.getTime()) / 86_400_000);
@@ -36,6 +37,7 @@ export async function segmentCustomers(workspace: Ws, ids?: string[]) {
   const batches: Customer[][] = [];
   for (let i = 0; i < customers.length; i += BATCH) batches.push(customers.slice(i, i + BATCH));
 
+  await consumeAi(workspace.id, batches.length);
   let updated = 0, changed = 0;
   const run = async (batch: Customer[]) => {
     // Short refs instead of database ids keep the prompt small and unambiguous.
@@ -79,6 +81,7 @@ export async function discoverAudiences(workspace: Ws) {
     })),
   };
 
+  await consumeAi(workspace.id);
   const proposals = await proposeAudiences(summary, workspace.name);
   // Keep only audiences whose rules actually match someone.
   const kept: typeof proposals = [];
