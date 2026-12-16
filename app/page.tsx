@@ -47,7 +47,7 @@ export default function Home() {
             </p>
             <div className="mt-10 flex justify-center gap-3">
               <Link href="/plans" className="btn-primary">Get started <I.arrow className="h-4 w-4" /></Link>
-              <Link href="/signin" className="btn-ghost">Try it free</Link>
+              <Link href="/signup" className="btn-ghost">Try it free</Link>
             </div>
             <div className="mt-14 flex flex-wrap items-center justify-center gap-2 text-xs muted">
               {["Campaigns in 11 languages, incl. Hinglish", "AI lead scoring", "Free during early access"].map((t) => (

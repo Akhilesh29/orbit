@@ -47,7 +47,7 @@ export default function Plans() {
                   <li key={it} className="flex gap-2"><I.check className="h-5 w-5 shrink-0" />{it}</li>
                 ))}
               </ul>
-              <Link href="/signin" className={`mt-8 ${p.popular ? "btn bg-black text-white hover:bg-black/85" : "btn-ghost"}`}>
+              <Link href={p.monthly ? "/signup" : "/signin"} className={`mt-8 ${p.popular ? "btn bg-black text-white hover:bg-black/85" : "btn-ghost"}`}>
                 {p.monthly ? "Get started" : "Contact sales"}
               </Link>
             </div>

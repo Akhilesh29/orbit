@@ -14,7 +14,7 @@ export function SiteNav() {
         </div>
         <div className="flex items-center gap-3">
           <Link href="/signin" className="text-sm muted hover:text-white">Sign in</Link>
-          <Link href="/plans" className="btn-primary !py-2">Get started</Link>
+          <Link href="/signup" className="btn-primary !py-2">Get started</Link>
         </div>
       </nav>
     </header>
