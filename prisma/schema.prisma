@@ -68,6 +68,7 @@ model Workspace {
   id        String         @id @default(cuid())
   name      String
   plan      String         @default("Starter")
+  knowledge String? // business facts & policies the AI may use (chat, campaigns)
   createdAt DateTime       @default(now())
   members   Member[]
   customers Customer[]
