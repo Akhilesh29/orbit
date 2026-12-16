@@ -1,10 +1,11 @@
 import type { NextAuthConfig } from "next-auth";
-import Google from "next-auth/providers/google";
 
-// Edge-safe config (no database) — used by middleware.
+// Edge-safe config (no database): used by middleware to check the session cookie.
+// The email/password provider lives in auth.ts because it needs the database.
 export default {
-  providers: [Google], // reads AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET
+  providers: [],
   pages: { signIn: "/signin", error: "/signin" },
+  session: { strategy: "jwt" },
   callbacks: {
     authorized({ auth, request }) {
       if (request.nextUrl.pathname.startsWith("/dashboard")) return !!auth?.user;
