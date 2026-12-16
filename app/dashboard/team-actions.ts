@@ -37,7 +37,7 @@ export async function revokeInvite(id: string) {
 export async function acceptInvite(token: string) {
   const session = await auth();
   const userId = session?.user?.id;
-  if (!userId) redirect(`/signin?callbackUrl=/invite/${token}`);
+  if (!userId) redirect(`/signup?callbackUrl=/invite/${token}`);
 
   const invite = await db.invite.findUnique({ where: { token } });
   if (!invite || invite.usedAt || invite.expiresAt < new Date()) redirect(`/invite/${token}`);

@@ -10,7 +10,7 @@ import { acceptInvite } from "@/app/dashboard/team-actions";
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const session = await auth();
-  if (!session?.user?.id) redirect(`/signin?callbackUrl=/invite/${token}`);
+  if (!session?.user?.id) redirect(`/signup?callbackUrl=/invite/${token}`);
 
   const invite = await db.invite.findUnique({ where: { token }, include: { workspace: true } });
   const valid = invite && !invite.usedAt && invite.expiresAt > new Date();
