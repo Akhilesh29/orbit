@@ -8,8 +8,8 @@ import { consumeAi } from "@/lib/quota";
 
 type Ws = Pick<Workspace, "id" | "name">;
 const daysSince = (d: Date) => Math.floor((Date.now() - d.getTime()) / 86_400_000);
-const BATCH = 80;
-const PARALLEL = 3;
+const BATCH = 25; // small batches fit the Groq free tier's per-minute token limit
+const PARALLEL = 1;
 
 function median(xs: number[]) {
   if (!xs.length) return 0;
@@ -61,7 +61,7 @@ export async function segmentCustomers(workspace: Ws, ids?: string[]) {
   return { updated, changed };
 }
 
-/** Ask Claude for fresh audiences, replacing previous AI-made ones. Returns how many were kept. */
+/** Ask the AI for fresh audiences, replacing previous AI-made ones. Returns how many were kept. */
 export async function discoverAudiences(workspace: Ws) {
   const customers = await db.customer.findMany({ where: { workspaceId: workspace.id }, orderBy: { ltv: "desc" }, take: 400 });
   if (customers.length < 3) return 0;
