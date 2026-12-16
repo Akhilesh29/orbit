@@ -53,7 +53,7 @@ export default function Plans() {
             </div>
           ))}
         </div>
-        <p className="mt-10 text-center text-xs muted">Prices are in INR and exclude GST. Payments are processed securely by Razorpay.</p>
+        <p className="mt-10 text-center text-xs muted">Orbit is free during early access. Paid billing (INR, plus GST) will start later, with notice.</p>
       </main>
       <SiteFooter />
     </>
