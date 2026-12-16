@@ -230,7 +230,7 @@ async function rescore(id: string, workspaceId: string, business: string) {
   await db.lead.update({ where: { id }, data: { score, scoreReason: reason } });
 }
 
-/** Re-score one lead with Claude. Returns an error message for the UI, if any. */
+/** Re-score one lead with AI. Returns an error message for the UI, if any. */
 export async function scoreLeadAction(id: string): Promise<string | null> {
   const { workspace } = await getWorkspace();
   try {

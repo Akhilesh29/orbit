@@ -35,7 +35,7 @@ export default function Chat() {
 
   return (
     <>
-      <PageHeader title="AI Chat Support" sub="Preview the multilingual assistant your customers will talk to. Powered by Claude."
+      <PageHeader title="AI Chat Support" sub="Preview the multilingual assistant your customers will talk to. Powered by AI."
         action={<button onClick={() => setMsgs([greeting])} className="btn-ghost">Reset</button>} />
       <div className="card mx-auto flex h-[600px] max-w-2xl flex-col">
         <div className="flex-1 space-y-3 overflow-y-auto p-6">

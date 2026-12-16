@@ -124,7 +124,7 @@ Annual billing gives two months free. Payments in India will go through Razorpay
 | Styling | Tailwind CSS v4, black and white design tokens, SF font stack |
 | Auth | Auth.js v5 with email & password (Credentials, scrypt hashes, lockout), JWT sessions, middleware-protected `/dashboard` |
 | Database | PostgreSQL + Prisma 6 (workspaces, roles, customers, leads, campaigns, A/B tests, waitlist) |
-| AI | Claude API via `@anthropic-ai/sdk`, model `claude-opus-5-5` (lead scoring, campaign writer, support chat) |
+| AI | Groq API (free tier), model `openai/gpt-oss-120b` (lead scoring, insights, segmentation, campaign writer, support chat) |
 | Payments (planned) | Razorpay |
 | Hosting | Vercel |
 
@@ -144,19 +144,19 @@ npm run dev
 # open http://localhost:3000
 ```
 
-### AI (Claude API)
+### AI (Groq API)
 | Feature | Where | How it works |
 |---|---|---|
-| **Lead scoring** | Leads → add a lead, or ✦ on a card | Claude scores 0–100 with a one-line reason, from stage, recency, source, email domain and deal value. Uses structured output, so the result is always valid. |
-| **Campaign writer** | Campaigns → Generate with Claude | Writes WhatsApp, SMS (≤160 chars) or email copy natively in 11 languages, including Hindi, Tamil and Hinglish. Streams live and is editable before you save. |
-| **Dashboard insights** | Dashboard → AI insights | Claude reads a compact snapshot of your customers, leads, campaigns and tests, and returns 3–5 prioritised insights. Each names real people and numbers and links to where you act. Saved per workspace; regenerated only when your data changed and the saved copy is over an hour old, or when you press Refresh. Without AI it falls back to basic rule-based insights. |
-| **Customer segmentation** | Customers → ✦ Segment with AI, or automatically when you add a customer | Claude places each customer in New, Repeat buyer, High value or At risk, judged against your own customer base, with a reason you see on hover. Customers are sent in batches of 80. |
-| **AI audiences** | Customers (cards above the table) → Create campaign | Claude proposes 3–6 audiences, e.g. "Hindi-speaking high spenders". Each is saved as filter rules (segment, language, city, spend, orders, recency), so membership stays current. Audiences that match nobody are dropped. Filter the table by one, or target it in the campaign builder. |
+| **Lead scoring** | Leads → add a lead, or ✦ on a card | The AI scores 0–100 with a one-line reason, from stage, recency, source, email domain and deal value. Uses structured output, so the result is always valid. |
+| **Campaign writer** | Campaigns → Generate with AI | Writes WhatsApp, SMS (≤160 chars) or email copy natively in 11 languages, including Hindi, Tamil and Hinglish. Streams live and is editable before you save. |
+| **Dashboard insights** | Dashboard → AI insights | The AI reads a compact snapshot of your customers, leads, campaigns and tests, and returns 3–5 prioritised insights. Each names real people and numbers and links to where you act. Saved per workspace; regenerated only when your data changed and the saved copy is over an hour old, or when you press Refresh. Without AI it falls back to basic rule-based insights. |
+| **Customer segmentation** | Customers → ✦ Segment with AI, or automatically when you add a customer | The AI places each customer in New, Repeat buyer, High value or At risk, judged against your own customer base, with a reason you see on hover. Customers are sent in batches of 25. |
+| **AI audiences** | Customers (cards above the table) → Create campaign | The AI proposes 3–6 audiences, e.g. "Hindi-speaking high spenders". Each is saved as filter rules (segment, language, city, spend, orders, recency), so membership stays current. Audiences that match nobody are dropped. Filter the table by one, or target it in the campaign builder. |
 | **Support chat** | AI Chat | A multilingual assistant that answers in the customer's language, never invents order details, and hands off to a human for refunds and complaints. |
 
-**Setup:** add `ANTHROPIC_API_KEY` to `.env.local` (create a key in the [Claude Console](https://platform.claude.com/settings/keys)). Locally you can run `ant auth login` instead. In production, set the key in Vercel.
+**Setup:** create a free key at [console.groq.com/keys](https://console.groq.com/keys) and add it as `GROQ_API_KEY` in `.env.local`. In production, set it in Vercel and redeploy. The free tier allows roughly 10 requests a minute and 100 a day on the default model; short rate limits are retried automatically.
 
-**Code:** `lib/ai.ts` holds the client, prompts and scoring. `app/api/ai/*` holds the streaming routes. All calls use `claude-opus-5-5`. If Claude declines a request, a server-side fallback retries it on another model automatically. Without a key, the app still works and the AI features show a "not configured" message.
+**Code:** `lib/ai.ts` holds the client, prompts and scoring. `app/api/ai/*` holds the streaming routes. Calls go to Groq's OpenAI-compatible API with `fetch` (no SDK). Structured results use strict JSON schemas generated from the zod types. Set `GROQ_MODEL` to use a different model. Without a key, the app still works and the AI features show a "not configured" message.
 
 ### Database
 Orbit uses **PostgreSQL through Prisma**. The schema is in `prisma/schema.prisma`.
@@ -186,7 +186,7 @@ Orbit uses **PostgreSQL through Prisma**. The schema is in `prisma/schema.prisma
 - **Setup:** the only auth setting is `AUTH_SECRET` (`npx auth secret`). `/dashboard/*` is protected by middleware.
 - **Not yet built:** password reset by email and email verification need an email provider.
 
-When deploying to Vercel, add `AUTH_SECRET`, `ANTHROPIC_API_KEY`, `DATABASE_URL` and `DIRECT_DATABASE_URL` in **Project → Settings → Environment Variables**. Customers, leads, campaigns, roles and waitlist sign-ups are all saved in the database.
+When deploying to Vercel, add `AUTH_SECRET`, `GROQ_API_KEY`, `DATABASE_URL` and `DIRECT_DATABASE_URL` in **Project → Settings → Environment Variables**. Customers, leads, campaigns, roles and waitlist sign-ups are all saved in the database.
 
 ---
 
@@ -207,7 +207,7 @@ When deploying to Vercel, add `AUTH_SECRET`, `ANTHROPIC_API_KEY`, `DATABASE_URL`
 - [x] Email & password auth with lockout (Auth.js)
 - [ ] Password reset and email verification (needs an email provider)
 - [x] Database: workspaces, roles, customers, leads, campaigns, waitlist
-- [x] Claude-powered lead scoring, campaign writer and support chat
+- [x] AI lead scoring, campaign writer and support chat
 - [x] AI dashboard insights (cached per workspace)
 - [x] AI customer segmentation and audiences
 - [ ] A/B test engine and analytics pipeline

@@ -63,12 +63,12 @@ export function CampaignBuilder({ audiences, initialAudience }: { audiences: Aud
       </div>
       {audience && <p className="mt-2 text-xs muted">{audience.size} customers · {audience.description}</p>}
       <button onClick={generate} disabled={generating || goal.trim().length < 3} className="btn-primary mt-5 w-full disabled:opacity-60">
-        {generating ? "Writing…" : out ? "Regenerate" : "Generate with Claude"}
+        {generating ? "Writing…" : out ? "Regenerate" : "Generate with AI"}
       </button>
       {(out || generating) && (
         <>
           <textarea value={out} onChange={(e) => { setOut(e.target.value); setSaved(false); }} rows={7}
-            placeholder="Claude is writing…" readOnly={generating}
+            placeholder="Writing…" readOnly={generating}
             className="input mt-5 resize-none leading-relaxed" />
           {channel === "SMS" && !failed && <p className="mt-1 text-right text-xs muted">{out.length}/160</p>}
           <button onClick={save} disabled={generating || saving || saved || failed || !out.trim()} className="btn-ghost mt-3 w-full disabled:opacity-50">

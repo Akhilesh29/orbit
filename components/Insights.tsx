@@ -22,7 +22,7 @@ export async function Insights({ workspace }: { workspace: { id: string; name: s
   const { items, source, generatedAt, notice } = await getInsights(workspace);
   return (
     <Frame meta={<>
-      <span>{source === "ai" && generatedAt ? `Claude · ${timeAgo(generatedAt)}` : "Basic insights"}</span>
+      <span>{source === "ai" && generatedAt ? `AI · ${timeAgo(generatedAt)}` : "Basic insights"}</span>
       <RefreshInsights />
     </>}>
       {notice && <p className="mb-4 rounded-lg border border-white/15 px-3 py-2 text-xs text-white/70">{notice}</p>}
@@ -46,7 +46,7 @@ export async function Insights({ workspace }: { workspace: { id: string; name: s
 
 export function InsightsSkeleton() {
   return (
-    <Frame meta={<span className="animate-pulse">Claude is analysing your data…</span>}>
+    <Frame meta={<span className="animate-pulse">Analysing your data…</span>}>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {[0, 1, 2].map((i) => (
           <div key={i} className="animate-pulse rounded-xl border border-white/10 p-4">

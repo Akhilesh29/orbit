@@ -19,7 +19,7 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title="Campaigns" sub="Pick an audience, describe the goal, and Claude writes the campaign." />
+      <PageHeader title="Campaigns" sub="Pick an audience, describe the goal, and AI writes the campaign." />
       <div className="grid gap-4 lg:grid-cols-2">
         {/* key: remount when arriving from a different audience link */}
         <CampaignBuilder key={audience ?? "none"} audiences={options} initialAudience={audience} />

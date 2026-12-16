@@ -80,7 +80,7 @@ export type InsightResult = {
 };
 
 /**
- * Cached AI insights. Claude is called only when forced, or when the data changed
+ * Cached AI insights. The model is called only when forced, or when the data changed
  * and the cached copy is over an hour old (or there's no cache yet).
  */
 export async function getInsights(workspace: Pick<Workspace, "id" | "name">, { force = false } = {}): Promise<InsightResult> {

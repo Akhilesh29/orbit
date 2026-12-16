@@ -41,7 +41,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title="Customers" sub="Claude segments customers by behaviour, spend, region and language. Hover a segment to see why." action={
+      <PageHeader title="Customers" sub="AI segments customers by behaviour, spend, region and language. Hover a segment to see why." action={
         <div className="flex flex-wrap items-center gap-2">
           {canManage && <SegmentButton count={total} />}
           <a href="/api/export/customers" className="btn-ghost">Export</a>
