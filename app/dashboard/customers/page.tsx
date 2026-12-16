@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/Sidebar";
 import { I } from "@/components/Icons";
 import { SubmitButton } from "@/components/AiButtons";
 import { SegmentButton } from "@/components/SegmentButton";
+import { ImportCustomers } from "@/components/ImportCustomers";
 import { db } from "@/lib/db";
 import { getWorkspace } from "@/lib/workspace";
 import { audienceWhere, describeFilters } from "@/lib/audience";
@@ -41,8 +42,10 @@ export default async function Customers({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader title="Customers" sub="Claude segments customers by behaviour, spend, region and language. Hover a segment to see why." action={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {canManage && <SegmentButton count={total} />}
+          <a href="/api/export/customers" className="btn-ghost">Export</a>
+          {canManage && <ImportCustomers />}
           <details className="relative">
             <summary className="btn-primary cursor-pointer list-none">+ Add customer</summary>
             <form action={createCustomer} className="card absolute right-0 z-10 mt-2 w-80 space-y-3 bg-black p-5">
@@ -119,7 +122,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
           <tbody>
             {rows.map((c) => (
               <tr key={c.id} className="group border-b border-white/5 hover:bg-white/[0.03]">
-                <td className="px-5 py-3"><p>{c.name}</p><p className="text-xs muted">{c.email ?? c.phone ?? "—"}</p></td>
+                <td className="px-5 py-3"><Link href={`/dashboard/customers/${c.id}`} className="hover:underline">{c.name}</Link><p className="text-xs muted">{c.email ?? c.phone ?? "—"}</p></td>
                 <td className="px-5 py-3">{c.city ?? "—"}</td>
                 <td className="px-5 py-3">{c.language}</td>
                 <td className="px-5 py-3">
