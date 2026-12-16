@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { site } from "@/lib/site";
 
 export function SiteNav() {
   return (
@@ -28,7 +29,9 @@ export function SiteFooter() {
         <div className="flex gap-6">
           <Link href="/plans" className="hover:text-white">Pricing</Link>
           <Link href="/signin" className="hover:text-white">Sign in</Link>
-          <a href="mailto:hello@orbit.app" className="hover:text-white">Contact</a>
+          <Link href="/terms" className="hover:text-white">Terms</Link>
+          <Link href="/privacy" className="hover:text-white">Privacy</Link>
+          {site.contactEmail && <a href={`mailto:${site.contactEmail}`} className="hover:text-white">Contact</a>}
         </div>
       </div>
     </footer>
