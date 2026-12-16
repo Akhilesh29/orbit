@@ -25,3 +25,17 @@ export function ScoreButton({ id }: { id: string }) {
     </>
   );
 }
+
+/** Runs a (bound) server action that returns an error message or null. */
+export function AiActionButton({ action, label, pending: pendingLabel }: { action: () => Promise<string | null>; label: string; pending: string }) {
+  const [pending, start] = useTransition();
+  const [err, setErr] = useState<string | null>(null);
+  return (
+    <span className="inline-flex flex-col items-end gap-1">
+      <button disabled={pending} onClick={() => start(async () => setErr(await action()))} className="btn-ghost disabled:opacity-60">
+        {pending ? pendingLabel : label}
+      </button>
+      {err && <span className="max-w-72 text-right text-xs text-white/70">⚠︎ {err}</span>}
+    </span>
+  );
+}
