@@ -1,10 +1,11 @@
 import { db } from "@/lib/db";
+import { abStats } from "@/lib/abtest";
 
 const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000);
 
 /** Sample data so a brand-new workspace isn't empty. */
 export async function seedWorkspace(workspaceId: string) {
-  const w = { workspaceId };
+  const w = { workspaceId, sample: true };
   await db.$transaction([
     db.customer.createMany({
       data: [
@@ -38,9 +39,16 @@ export async function seedWorkspace(workspaceId: string) {
     }),
     db.abTest.createMany({
       data: [
-        { ...w, name: "Diwali banner", metric: "Click-through", variantA: "Gold lamps", valueA: 4.2, variantB: "Family gifting", valueB: 6.1, confidence: 96, status: "Winner: B" },
-        { ...w, name: "Email subject line", metric: "Open rate", variantA: "Your festive offer is here", valueA: 31, variantB: "Aarav, 30% off just for you", valueB: 38, confidence: 89, status: "Running" },
+        abTest(w, "Diwali banner", "Click-through", "Gold lamps", 2400, 101, "Family gifting", 2400, 146),
+        abTest(w, "Email subject line", "Open rate", "Your festive offer is here", 420, 130, "Aarav, 30% off just for you", 410, 152),
       ],
     }),
   ]);
+}
+
+function abTest(w: { workspaceId: string; sample: boolean }, name: string, metric: string,
+  variantA: string, visitorsA: number, conversionsA: number, variantB: string, visitorsB: number, conversionsB: number) {
+  const st = abStats(visitorsA, conversionsA, visitorsB, conversionsB);
+  return { ...w, name, metric, variantA, variantB, visitorsA, conversionsA, visitorsB, conversionsB,
+    valueA: st.rateA, valueB: st.rateB, confidence: st.confidence, status: st.status };
 }
