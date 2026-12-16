@@ -102,13 +102,15 @@ Annual billing gives two months free. Payments in India will go through Razorpay
 /plans                Pricing
 /signin               Sign in (Google)
 /dashboard            Smart Dashboard
-/dashboard/customers  Customer Management
-/dashboard/leads      Leads & pipeline
+/dashboard/customers  Customer Management (+ /[id] profile)
+/dashboard/leads      Leads & pipeline (+ /[id] detail)
 /dashboard/campaigns  AI Campaign Builder
 /dashboard/ab-tests   A/B Testing
 /dashboard/chat       AI Chat Support
 /dashboard/analytics  Analytics
-/dashboard/settings   Team, roles & security
+/dashboard/settings   Workspace, knowledge base, team, invites, activity log
+/invite/[token]       Accept a team invite
+/terms, /privacy      Legal pages
 ```
 
 ---
@@ -188,16 +190,32 @@ When deploying to Vercel, add these variables plus `DATABASE_URL` in **Project �
 
 ---
 
-## 9. Roadmap
+## 9. Working with your data
+
+- **Sample data:** new workspaces start with sample customers, leads and campaigns. Remove them from the dashboard banner or in Settings.
+- **Import:** go to Customers → Import CSV. Only a `name` column is required. Orbit also reads email, phone, city, language, segment, orders, LTV / total spent, last seen and notes. Duplicate emails are skipped, and you can download a template.
+- **Export:** Customers and Leads each have an Export button that downloads a UTF-8 CSV.
+- **Team:** go to Settings → Invite a teammate. You get a single-use link that's valid for 7 days. People who belong to several workspaces switch between them from the user menu.
+- **Knowledge base:** Settings → Workspace. The support chat answers only from it, and campaigns draw on it.
+- **AI quota:** 300 AI requests per workspace per day by default. Change it with `AI_DAILY_LIMIT`. Today's usage is shown in Settings.
+- **Tests:** run `npm test` (Vitest). It covers the CSV parser, A/B statistics and audience filters.
+
+## 10. Roadmap
 
 - [x] Landing page, pricing, sign-in UI
 - [x] Dashboard shell and all module screens (mock data)
 - [x] Google auth (Auth.js)
 - [x] Database: workspaces, roles, customers, leads, campaigns, waitlist
-- [ ] Team invites, audit log
 - [x] Claude-powered lead scoring, campaign writer and support chat
 - [x] AI dashboard insights (cached per workspace)
 - [x] AI customer segmentation and audiences
 - [ ] A/B test engine and analytics pipeline
-- [ ] Razorpay billing
-- [ ] WhatsApp / email / SMS channel integrations
+- [x] Edit customers & leads, customer profiles, CSV import/export
+- [x] Team invites by link, workspace switching, activity log
+- [x] Knowledge base for AI chat & campaigns, daily AI quota
+- [x] A/B tests with significance testing, sample-data cleanup, mobile navigation
+- [x] Terms & Privacy pages (drafts, have them reviewed)
+- [ ] Razorpay billing and plan limits
+- [ ] WhatsApp / email / SMS channel integrations (sending campaigns)
+- [ ] Embeddable website chat widget and lead-capture forms
+- [ ] Orders table / store integrations for real revenue data
