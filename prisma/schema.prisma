@@ -76,6 +76,9 @@ model Workspace {
   abTests   AbTest[]
   insights  InsightReport?
   audiences Audience[]
+  aiUsage   AiUsage[]
+  invites   Invite[]
+  auditLogs AuditLog[]
 }
 
 model Member {
@@ -101,6 +104,7 @@ enum Segment {
 
 model Customer {
   id            String    @id @default(cuid())
+  sample        Boolean   @default(false) // demo data from seeding
   workspaceId   String
   name          String
   email         String?
@@ -131,6 +135,7 @@ enum LeadStage {
 
 model Lead {
   id          String    @id @default(cuid())
+  sample      Boolean   @default(false) // demo data from seeding
   workspaceId String
   name        String
   company     String?
@@ -156,6 +161,7 @@ enum CampaignStatus {
 
 model Campaign {
   id          String         @id @default(cuid())
+  sample      Boolean        @default(false) // demo data from seeding
   workspaceId String
   name        String
   channel     String         @default("Email") // Email | SMS | WhatsApp
@@ -189,18 +195,23 @@ model Audience {
 }
 
 model AbTest {
-  id          String    @id @default(cuid())
-  workspaceId String
-  name        String
-  metric      String
-  variantA    String
-  valueA      Float     @default(0)
-  variantB    String
-  valueB      Float     @default(0)
-  confidence  Int       @default(0)
-  status      String    @default("Running")
-  createdAt   DateTime  @default(now())
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  id           String    @id @default(cuid())
+  sample       Boolean   @default(false) // demo data from seeding
+  workspaceId  String
+  name         String
+  metric       String
+  variantA     String
+  valueA       Float     @default(0)
+  variantB     String
+  valueB       Float     @default(0)
+  visitorsA    Int       @default(0)
+  conversionsA Int       @default(0)
+  visitorsB    Int       @default(0)
+  conversionsB Int       @default(0)
+  confidence   Int       @default(0)
+  status       String    @default("Running")
+  createdAt    DateTime  @default(now())
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 }
 
 // ─── AI ─────────────────────────────────────────────────────────────────────
@@ -213,6 +224,43 @@ model InsightReport {
   dataHash    String // hash of the data snapshot the insights were generated from
   createdAt   DateTime  @default(now())
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+/// AI calls per workspace per day (UTC), for quotas.
+model AiUsage {
+  workspaceId String
+  day         String // YYYY-MM-DD
+  count       Int       @default(0)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, day])
+}
+
+// ─── Team ───────────────────────────────────────────────────────────────────
+
+model Invite {
+  id          String    @id @default(cuid())
+  token       String    @unique
+  workspaceId String
+  role        Role      @default(AGENT)
+  createdById String
+  expiresAt   DateTime
+  usedAt      DateTime?
+  usedById    String?
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String?
+  action      String // e.g. "customer.delete"
+  detail      String?
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
 }
 
 // ─── Marketing ──────────────────────────────────────────────────────────────
