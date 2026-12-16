@@ -1,0 +1,224 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  // Only needed for `prisma migrate dev` with the local `prisma dev` server.
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+// ─── Auth.js ────────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+  accounts      Account[]
+  sessions      Session[]
+  memberships   Member[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ─── Workspaces & roles ─────────────────────────────────────────────────────
+
+enum Role {
+  OWNER
+  ADMIN
+  MANAGER
+  AGENT
+}
+
+model Workspace {
+  id        String         @id @default(cuid())
+  name      String
+  plan      String         @default("Starter")
+  createdAt DateTime       @default(now())
+  members   Member[]
+  customers Customer[]
+  leads     Lead[]
+  campaigns Campaign[]
+  abTests   AbTest[]
+  insights  InsightReport?
+  audiences Audience[]
+}
+
+model Member {
+  id          String    @id @default(cuid())
+  role        Role      @default(AGENT)
+  userId      String
+  workspaceId String
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+}
+
+// ─── CRM ────────────────────────────────────────────────────────────────────
+
+enum Segment {
+  NEW
+  REPEAT_BUYER
+  HIGH_VALUE
+  AT_RISK
+}
+
+model Customer {
+  id            String    @id @default(cuid())
+  workspaceId   String
+  name          String
+  email         String?
+  phone         String?
+  city          String?
+  language      String    @default("English")
+  segment       Segment   @default(NEW)
+  ltv           Int       @default(0) // lifetime value in ₹
+  orders        Int       @default(0)
+  notes         String?
+  segmentReason String? // why AI chose this segment
+  segmentedAt   DateTime? // when AI last segmented this customer
+  lastSeenAt    DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, segment])
+}
+
+enum LeadStage {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  WON
+  LOST
+}
+
+model Lead {
+  id          String    @id @default(cuid())
+  workspaceId String
+  name        String
+  company     String?
+  email       String?
+  source      String    @default("Website")
+  score       Int       @default(50) // 0–100, AI-assigned later
+  scoreReason String?
+  stage       LeadStage @default(NEW)
+  value       Int       @default(0) // deal value in ₹
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, stage])
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  LIVE
+  COMPLETED
+}
+
+model Campaign {
+  id          String         @id @default(cuid())
+  workspaceId String
+  name        String
+  channel     String         @default("Email") // Email | SMS | WhatsApp
+  segment     Segment?
+  audienceId  String?
+  language    String         @default("English")
+  content     String
+  status      CampaignStatus @default(DRAFT)
+  sent        Int            @default(0)
+  openRate    Float          @default(0)
+  convRate    Float          @default(0)
+  createdAt   DateTime       @default(now())
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  audience    Audience?      @relation(fields: [audienceId], references: [id], onDelete: SetNull)
+}
+
+/// A saved customer group defined by filter rules (membership is computed live).
+model Audience {
+  id          String     @id @default(cuid())
+  workspaceId String
+  name        String
+  description String
+  filters     Json // see lib/audience.ts
+  suggestion  String? // AI's suggested campaign for this group
+  source      String     @default("ai") // "ai" | "user"
+  createdAt   DateTime   @default(now())
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  campaigns   Campaign[]
+
+  @@index([workspaceId])
+}
+
+model AbTest {
+  id          String    @id @default(cuid())
+  workspaceId String
+  name        String
+  metric      String
+  variantA    String
+  valueA      Float     @default(0)
+  variantB    String
+  valueB      Float     @default(0)
+  confidence  Int       @default(0)
+  status      String    @default("Running")
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+// ─── AI ─────────────────────────────────────────────────────────────────────
+
+/// Latest AI dashboard insights for a workspace (cached to avoid a Claude call per page view).
+model InsightReport {
+  id          String    @id @default(cuid())
+  workspaceId String    @unique
+  items       Json
+  dataHash    String // hash of the data snapshot the insights were generated from
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+// ─── Marketing ──────────────────────────────────────────────────────────────
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
