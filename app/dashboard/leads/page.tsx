@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PageHeader } from "@/components/Sidebar";
 import { ScoreBar } from "@/components/Charts";
 import { db } from "@/lib/db";
@@ -12,7 +13,9 @@ export default async function Leads() {
 
   return (
     <>
-      <PageHeader title="Leads" sub="Your pipeline, sorted by AI lead score. Click ✦ on a card to re-score it." action={
+      <PageHeader title="Leads" sub="Your pipeline, sorted by AI lead score. Click a name to edit, or ✦ to re-score." action={
+        <div className="flex items-center gap-2">
+        <a href="/api/export/leads" className="btn-ghost">Export</a>
         <details className="relative">
           <summary className="btn-primary cursor-pointer list-none">+ Add lead</summary>
           <form action={createLead} className="card absolute right-0 z-10 mt-2 w-80 space-y-3 bg-black p-5">
@@ -26,6 +29,7 @@ export default async function Leads() {
             <SubmitButton pending="Saving & scoring…">Save lead</SubmitButton>
           </form>
         </details>
+        </div>
       } />
       <div className="grid gap-4 overflow-x-auto pb-4 md:grid-cols-5">
         {pipeline.map((s, i) => {
@@ -39,7 +43,7 @@ export default async function Leads() {
               <div className="space-y-3">
                 {col.map((l) => (
                   <div key={l.id} className="card group relative p-4">
-                    <p className="text-sm font-medium">{l.name}</p>
+                    <Link href={`/dashboard/leads/${l.id}`} className="text-sm font-medium hover:underline">{l.name}</Link>
                     <p className="text-xs muted">{[l.company, l.source].filter(Boolean).join(" · ")}</p>
                     <div className="mt-3"><ScoreBar score={l.score} /></div>
                     {l.scoreReason && <p className="mt-2 text-xs text-white/60">✦ {l.scoreReason}</p>}
