@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { auth } from "@/auth";
-import { db } from "@/lib/db";
+import { resolveWorkspace } from "@/lib/workspace";
+import { consumeAi } from "@/lib/quota";
+import { aiErrorMessage } from "@/lib/ai";
 import { streamText } from "@/lib/ai";
 
 const Body = z.object({
@@ -8,8 +9,8 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
-  const session = await auth();
-  if (!session?.user?.id) return new Response("Unauthorized", { status: 401 });
+  const ctx = await resolveWorkspace();
+  if (!ctx) return new Response("Your session expired. Sign in again.", { status: 401 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return new Response("Invalid request", { status: 400 });
 
@@ -18,8 +19,13 @@ export async function POST(req: Request) {
   while (messages.length && messages[0].role !== "user") messages = messages.slice(1);
   if (!messages.length) return new Response("Invalid request", { status: 400 });
 
-  const member = await db.member.findFirst({ where: { userId: session.user.id }, include: { workspace: true } });
-  const business = member?.workspace.name ?? "our store";
+  try {
+    await consumeAi(ctx.workspace.id);
+  } catch (e) {
+    return new Response(aiErrorMessage(e), { status: 429 });
+  }
+  const { name, knowledge } = ctx.workspace;
+  const business = name;
 
   return streamText({
     effort: "low",
@@ -27,8 +33,12 @@ export async function POST(req: Request) {
       `You are the customer support assistant for "${business}". Be warm, brief (2–4 sentences) and practical. ` +
       "Reply in the language and script the customer writes in, including Hinglish. " +
       "You cannot see orders, payments or accounts. Never invent order numbers, tracking details, prices or policies. " +
+      (knowledge?.trim()
+        ? "Facts about the business (products, prices, shipping, returns, hours) may only come from the business information below; if it doesn't cover a question, say you'll check with the team. "
+        : "No business information has been provided, so don't state any prices, delivery times or policies; offer to check with the team. ") +
       "For order status, refunds, payment problems or complaints, collect the order number and contact details, " +
-      "and say a team member will follow up. If the customer is upset or asks for a human, offer a handoff right away.",
+      "and say a team member will follow up. If the customer is upset or asks for a human, offer a handoff right away." +
+      (knowledge?.trim() ? `\n\n<business_information>\n${knowledge.trim()}\n</business_information>` : ""),
     messages,
   });
 }

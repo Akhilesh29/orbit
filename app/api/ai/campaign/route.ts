@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { auth } from "@/auth";
-import { db } from "@/lib/db";
+import { resolveWorkspace } from "@/lib/workspace";
+import { consumeAi } from "@/lib/quota";
+import { aiErrorMessage } from "@/lib/ai";
 import { streamText } from "@/lib/ai";
 
 const Body = z.object({
@@ -17,14 +18,19 @@ const channelRules: Record<z.infer<typeof Body>["channel"], string> = {
 };
 
 export async function POST(req: Request) {
-  const session = await auth();
-  if (!session?.user?.id) return new Response("Unauthorized", { status: 401 });
+  const ctx = await resolveWorkspace();
+  if (!ctx) return new Response("Your session expired. Sign in again.", { status: 401 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return new Response("Invalid request", { status: 400 });
   const { goal, segment, channel, language } = parsed.data;
 
-  const member = await db.member.findFirst({ where: { userId: session.user.id }, include: { workspace: true } });
-  const business = member?.workspace.name ?? "the business";
+  try {
+    await consumeAi(ctx.workspace.id);
+  } catch (e) {
+    return new Response(aiErrorMessage(e), { status: 429 });
+  }
+  const { name, knowledge } = ctx.workspace;
+  const business = name;
 
   return streamText({
     effort: "medium",
@@ -34,7 +40,8 @@ export async function POST(req: Request) {
       "Fit the tone to the audience segment and to Indian cultural context where relevant (festivals, regional references). " +
       `${channelRules[channel]} ` +
       "Use [link] where a URL goes. Don't invent specific prices, dates or discounts the goal doesn't state. " +
-      "Output only the campaign copy: no preamble, no notes, no alternatives.",
+      "Output only the campaign copy: no preamble, no notes, no alternatives." +
+      (knowledge?.trim() ? `\n\nBusiness information you may draw on (don't contradict it):\n<business_information>\n${knowledge.trim()}\n</business_information>` : ""),
     messages: [{ role: "user", content: `Campaign goal: ${goal}\nAudience segment: ${segment}\nChannel: ${channel}` }],
   });
 }
