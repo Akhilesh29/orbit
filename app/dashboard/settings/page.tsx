@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/Sidebar";
 import { RoleSelect } from "@/components/RoleSelect";
 import { SubmitButton } from "@/components/AiButtons";
 import { ClearSampleButton, InviteCreator } from "@/components/TeamControls";
+import { ChangePassword } from "@/components/ChangePassword";
 import { db } from "@/lib/db";
 import { getWorkspace } from "@/lib/workspace";
 import { aiUsageToday } from "@/lib/quota";
@@ -91,11 +92,12 @@ export default async function Settings() {
               <div className="mt-4"><ClearSampleButton /></div>
             </div>
           )}
+          <ChangePassword />
           {/* Security */}
           <div className="card p-6">
             <h2 className="font-medium">Security</h2>
             <ul className="mt-4 space-y-3 text-sm">
-              {[["Sign-in", "Google"], ["Role-based access", "Owner · Admin · Manager · Agent"], ["Data isolation", "Per workspace"], ["Activity log", "Below"]].map(([k, v]) => (
+              {[["Sign-in", "Email & password"], ["Lockout", "15 min after 5 failed attempts"], ["Role-based access", "Owner · Admin · Manager · Agent"], ["Data isolation", "Per workspace"], ["Activity log", "Below"]].map(([k, v]) => (
                 <li key={k} className="flex justify-between border-b border-white/5 pb-3"><span>{k}</span><span className="muted">{v}</span></li>
               ))}
             </ul>
