@@ -2,7 +2,6 @@
 
 **Orbit is an AI-native CRM for growing businesses.** It keeps every customer, lead, campaign and conversation in one place. AI scores your leads, segments your customers, writes your campaigns and answers your customers' questions.
 
-> Design: a black and white theme set in the SF font (SF Pro on Apple devices, with a system font fallback on other platforms). The interface is minimal and high-contrast, with no colour except where data needs it.
 
 ---
 
