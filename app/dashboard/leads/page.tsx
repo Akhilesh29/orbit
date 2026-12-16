@@ -50,7 +50,7 @@ export default async function Leads() {
                         {i > 0 && <form action={moveLead.bind(null, l.id, pipeline[i - 1])}><button title={`Move to ${stageLabel[pipeline[i - 1]]}`} className="rounded-md border border-white/15 px-2 py-0.5 hover:bg-white/10">←</button></form>}
                         {i < pipeline.length - 1 && <form action={moveLead.bind(null, l.id, pipeline[i + 1])}><button title={`Move to ${stageLabel[pipeline[i + 1]]}`} className="rounded-md border border-white/15 px-2 py-0.5 hover:bg-white/10">→</button></form>}
                         <form action={moveLead.bind(null, l.id, "LOST")}><button title="Mark lost" className="rounded-md border border-white/15 px-2 py-0.5 hover:bg-white/10">✕</button></form>
-                        {role !== "AGENT" && <form action={deleteLead.bind(null, l.id)}><button title="Delete" className="rounded-md border border-white/15 px-2 py-0.5 text-white/50 hover:bg-white/10">Del</button></form>}
+                        {role !== "AGENT" && <form action={deleteLead.bind(null, l.id, false)}><button title="Delete" className="rounded-md border border-white/15 px-2 py-0.5 text-white/50 hover:bg-white/10">Del</button></form>}
                       </div>
                     </div>
                   </div>

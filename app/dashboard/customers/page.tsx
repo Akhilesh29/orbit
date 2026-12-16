@@ -132,7 +132,7 @@ export default async function Customers({ searchParams }: { searchParams: Promis
                 <td className="px-5 py-3 muted">{timeAgo(c.lastSeenAt)}</td>
                 <td className="px-5 py-3 text-right">
                   {canManage && (
-                    <form action={deleteCustomer.bind(null, c.id)}>
+                    <form action={deleteCustomer.bind(null, c.id, false)}>
                       <button className="text-xs text-white/30 opacity-0 hover:text-white group-hover:opacity-100">Delete</button>
                     </form>
                   )}
