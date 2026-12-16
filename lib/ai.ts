@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { AudienceFilters } from "@/lib/audience";
+import { AiLimitError } from "@/lib/quota";
 
 // Credentials: ANTHROPIC_API_KEY (or a local `ant auth login` profile).
 const client = new Anthropic();
@@ -18,6 +19,7 @@ const FALLBACK = {
 
 /** Turn SDK errors into a message we can show in the UI. */
 export function aiErrorMessage(e: unknown): string {
+  if (e instanceof AiLimitError) return e.message;
   if (e instanceof Anthropic.AuthenticationError) return "Claude API key is invalid. Check ANTHROPIC_API_KEY in .env.local.";
   if (e instanceof Anthropic.PermissionDeniedError) return "This Claude API key doesn't have access to the model.";
   if (e instanceof Anthropic.RateLimitError) return "Claude is rate-limited right now. Try again in a moment.";
