@@ -55,6 +55,9 @@ export default function Home() {
               ))}
             </div>
           </div>
+          <p className="absolute inset-x-0 bottom-6 mx-auto max-w-6xl px-6 text-center text-xs muted md:text-right">
+            Designed and engineered by Akhilesh ❤️
+          </p>
         </section>
 
         {/* Features */}
