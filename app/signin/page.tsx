@@ -1,10 +1,11 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signIn } from "@/auth";
 import { Logo } from "@/components/Logo";
 
 const errors: Record<string, string> = {
   AccessDenied: "Access was denied. Try a different Google account.",
-  Configuration: "Sign-in isn't configured yet. Check the Google credentials in .env.local.",
+  Configuration: "Sign-in isn't configured yet. Please try again later.",
 };
 
 export default async function SignIn({ searchParams }: { searchParams: Promise<{ callbackUrl?: string; error?: string }> }) {
@@ -35,7 +36,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
             Sign in with Google
           </button>
         </form>
-        <p className="mt-8 text-xs muted">By continuing you agree to Orbit's Terms and Privacy Policy.</p>
+        <p className="mt-8 text-xs muted">By continuing you agree to Orbit&apos;s <Link href="/terms" className="underline">Terms</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>.</p>
       </div>
     </main>
   );
