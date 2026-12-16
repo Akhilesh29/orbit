@@ -1,0 +1,49 @@
+import "server-only";
+import { cache } from "react";
+import { redirect } from "next/navigation";
+import type { Role } from "@prisma/client";
+import { auth } from "@/auth";
+import { db } from "@/lib/db";
+import { seedWorkspace } from "@/lib/seed";
+
+/**
+ * The signed-in user's current workspace. On first visit a workspace is
+ * created with the user as OWNER and filled with sample data.
+ */
+export const getWorkspace = cache(async () => {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) redirect("/signin");
+
+  let member = await db.member.findFirst({
+    where: { userId },
+    include: { workspace: true },
+    orderBy: { createdAt: "asc" },
+  });
+
+  if (!member) {
+    const user = await db.user.findUnique({ where: { id: userId } });
+    if (!user) redirect("/signin"); // stale session for a deleted user
+    const first = user.name?.split(" ")[0];
+    member = await db.member.create({
+      data: {
+        role: "OWNER",
+        user: { connect: { id: userId } },
+        workspace: { create: { name: first ? `${first}'s Workspace` : "My Workspace" } },
+      },
+      include: { workspace: true },
+    });
+    await seedWorkspace(member.workspaceId);
+  }
+
+  return { user: session!.user, workspace: member.workspace, role: member.role };
+});
+
+const rank: Record<Role, number> = { AGENT: 0, MANAGER: 1, ADMIN: 2, OWNER: 3 };
+
+/** Throws unless the current user has at least `min` role. */
+export async function requireRole(min: Role) {
+  const ctx = await getWorkspace();
+  if (rank[ctx.role] < rank[min]) throw new Error(`Requires ${min} role`);
+  return ctx;
+}
