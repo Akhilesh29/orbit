@@ -9,7 +9,7 @@ export default function Terms() {
       <p>These terms govern your use of Orbit, an AI-assisted customer relationship management (CRM) service. By signing in, you agree to them on behalf of yourself and the business whose workspace you use.</p>
       <h2>Your account and workspace</h2>
       <ul>
-        <li>You sign in with a Google account and are responsible for activity under it.</li>
+        <li>You sign in with your email and a password. Keep your password confidential; you are responsible for activity under your account.</li>
         <li>Each workspace belongs to its owner. Owners and admins control who can join and what role they have.</li>
         <li>You must have the right to upload the customer and lead data you add, including any consent your customers' local laws require.</li>
       </ul>

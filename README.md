@@ -67,7 +67,7 @@ The home screen. It has customizable widgets for revenue, new leads, active cust
 - Custom reports that you can export as CSV.
 
 ### 3.8 Secure Authentication and Access
-- Google sign-in (with email and SSO to follow).
+- Email and password sign-in, with account lockout after repeated failures.
 - Role-based access control with the roles Owner, Admin, Manager and Agent.
 - Data encrypted in transit and at rest, plus audit logs.
 
@@ -100,7 +100,8 @@ Annual billing gives two months free. Payments in India will go through Razorpay
 ```
 /                     Landing page (hero, features, FAQ, CTA)
 /plans                Pricing
-/signin               Sign in (Google)
+/signin               Sign in (email & password)
+/signup               Create an account and workspace
 /dashboard            Smart Dashboard
 /dashboard/customers  Customer Management (+ /[id] profile)
 /dashboard/leads      Leads & pipeline (+ /[id] detail)
@@ -121,7 +122,7 @@ Annual billing gives two months free. Payments in India will go through Razorpay
 |---|---|
 | Framework | Next.js 15 (App Router) + React 19 + TypeScript |
 | Styling | Tailwind CSS v4, black and white design tokens, SF font stack |
-| Auth | Auth.js v5 with the Google provider, JWT sessions, middleware-protected `/dashboard` |
+| Auth | Auth.js v5 with email & password (Credentials, scrypt hashes, lockout), JWT sessions, middleware-protected `/dashboard` |
 | Database | PostgreSQL + Prisma 6 (workspaces, roles, customers, leads, campaigns, A/B tests, waitlist) |
 | AI | Claude API via `@anthropic-ai/sdk`, model `claude-opus-5-5` (lead scoring, campaign writer, support chat) |
 | Payments (planned) | Razorpay |
@@ -136,7 +137,7 @@ Annual billing gives two months free. Payments in India will go through Razorpay
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in the Google values below
+cp .env.example .env.local   # then set AUTH_SECRET (npx auth secret)
 npm run db:start             # starts a local Postgres (no install needed)
 npm run db:migrate           # creates the tables
 npm run dev
@@ -162,7 +163,7 @@ Orbit uses **PostgreSQL through Prisma**. The schema is in `prisma/schema.prisma
 
 | Table | Holds |
 |---|---|
-| `User`, `Account` | People who signed in with Google (managed by Auth.js) |
+| `User` | Accounts: name, email, phone, password hash, lockout state |
 | `Workspace`, `Member` | Each business, and who belongs to it with which role (Owner / Admin / Manager / Agent) |
 | `Customer` | Customer records: contact info, segment, language, lifetime value, orders |
 | `Lead` | Pipeline: stage, deal value, AI score and reason |
@@ -177,16 +178,15 @@ Orbit uses **PostgreSQL through Prisma**. The schema is in `prisma/schema.prisma
 - **Production:** create a Postgres database on Neon, Supabase or Vercel Postgres, set `DATABASE_URL`, and run `npm run db:deploy`.
 - **Browse data:** `npm run db:studio`.
 
-### Google sign-in setup
-1. Go to [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials) and set up the **OAuth consent screen** (External, app name "Orbit").
-2. **Create credentials → OAuth client ID → Web application.**
-   - Authorized JavaScript origin: `http://localhost:3000`
-   - Authorized redirect URI: `http://localhost:3000/api/auth/callback/google`
-   - In production, add the same entries for your domain, e.g. `https://orbit.app/api/auth/callback/google`.
-3. Put the client ID and secret into `.env.local` as `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`. Generate `AUTH_SECRET` with `npx auth secret`.
-4. Restart `npm run dev`. `/dashboard/*` is now protected, and signed-out visitors are sent to `/signin`.
+### Accounts (email & password)
+- **Sign up** at `/signup` with your full name, business name, email, an optional phone number and a password (at least 8 characters, with a letter and a number). Sign-up creates your workspace, with you as Owner.
+- **Sign in** at `/signin`. After 5 wrong passwords the account locks for 15 minutes.
+- **Passwords** are stored as salted scrypt hashes (`lib/password.ts`). You can change yours in Settings.
+- **Invites:** someone opening an invite link is asked to sign up without a business name and joins the inviting workspace.
+- **Setup:** the only auth setting is `AUTH_SECRET` (`npx auth secret`). `/dashboard/*` is protected by middleware.
+- **Not yet built:** password reset by email and email verification need an email provider.
 
-When deploying to Vercel, add these variables plus `DATABASE_URL` in **Project → Settings → Environment Variables**. Customers, leads, campaigns, roles and waitlist sign-ups are all saved in the database.
+When deploying to Vercel, add `AUTH_SECRET`, `ANTHROPIC_API_KEY`, `DATABASE_URL` and `DIRECT_DATABASE_URL` in **Project → Settings → Environment Variables**. Customers, leads, campaigns, roles and waitlist sign-ups are all saved in the database.
 
 ---
 
@@ -204,7 +204,8 @@ When deploying to Vercel, add these variables plus `DATABASE_URL` in **Project �
 
 - [x] Landing page, pricing, sign-in UI
 - [x] Dashboard shell and all module screens (mock data)
-- [x] Google auth (Auth.js)
+- [x] Email & password auth with lockout (Auth.js)
+- [ ] Password reset and email verification (needs an email provider)
 - [x] Database: workspaces, roles, customers, leads, campaigns, waitlist
 - [x] Claude-powered lead scoring, campaign writer and support chat
 - [x] AI dashboard insights (cached per workspace)
