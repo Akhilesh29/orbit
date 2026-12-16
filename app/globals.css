@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
+}
+
+:root { color-scheme: dark; }
+html, body { background: #000; color: #fff; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }
+::selection { background: #fff; color: #000; }
+
+@utility card { @apply rounded-2xl border border-white/10 bg-white/[0.03]; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition; }
+@utility btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition bg-white text-black hover:bg-white/85; }
+@utility btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition border border-white/15 text-white hover:bg-white/10; }
+@utility input { @apply w-full rounded-xl border border-white/15 bg-black px-4 py-2.5 text-sm outline-none placeholder:text-white/30 focus:border-white/50; }
+@utility muted { @apply text-white/55; }
