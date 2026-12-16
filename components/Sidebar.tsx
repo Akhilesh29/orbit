@@ -36,7 +36,7 @@ function NavLinks({ path }: { path: string }) {
 export function Sidebar({ footer }: { footer?: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [path]); // close the drawer after navigating
+  useEffect(() => { setOpen(false); }, [path]); // close the drawer after navigating
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
